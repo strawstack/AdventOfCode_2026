@@ -1,3 +1,3 @@
 const aoc = {
-  "input": () => document.querySelector("pre").trim().split("\n"),
+  "input": () => document.querySelector("pre").innerText.trim().split("\n"),
 };
