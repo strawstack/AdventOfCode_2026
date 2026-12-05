@@ -21,9 +21,6 @@ function main() {
 			for (let _v in temp) {
         const v = parseInt(_v);
         const res = btns[i](v);
-        if (isNaN(res)) {
-          console.log(`i: ${i}, v: ${v}, res: ${res}`);
-        }
         values[res] = true;
       }
     } 
