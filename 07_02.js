@@ -50,18 +50,23 @@ function solveAt(d, lookup) {
 
 function solveOffset(d, lookup) {
   if (d.source in lookup) {
-    lookup[d.target] = add(d.source, mul(-1, d.offset));
+    lookup[d.target] = add(lookup[d.source], mul(-1, d.offset));
   } else { // d.target in lookup
-    lookup[d.source] = add(d.target, d.offset);
+    lookup[d.source] = add(lookup[d.target], d.offset);
   }
 }
 
 function solveBetween(d, lookup) {
-  const a = d.source;
-  const b = d.target[0];
-  const c = d.target[1];
-	if (!(a in lookup)) {
-    lookup[a] = add(
+  const ak = d.source;
+  const bk = d.target[0];
+  const ck = d.target[1];
+  
+  const a = lookup[ak];
+  const b = lookup[bk];
+  const c = lookup[ck];
+  
+	if (!(ak in lookup)) {
+    lookup[ak] = add(
       mul( 
         1/2,
         add(b, mul(-1, c))
@@ -69,8 +74,8 @@ function solveBetween(d, lookup) {
     	c
     );
     
-  } else if (!(b in lookup)) {
-    lookup[b] = add(
+  } else if (!(bk in lookup)) {
+    lookup[bk] = add(
     	c,
       mul(
         2, 
@@ -78,8 +83,8 @@ function solveBetween(d, lookup) {
       )
     );
     
-  } else { // !(c in lookup)
-    lookup[c] = add(
+  } else { // !(ck in lookup)
+    lookup[ck] = add(
     	b,
       mul(
         2, 
@@ -111,16 +116,57 @@ function isReady(lookup, d) {
   return d.nodes.length - count <= 1;
 }
 
+function missingReady(lookup, d) {
+  // Is n - 1 nodes from d.nodes present in lookup?
+  let count = 0;
+  for (let n of d.nodes) {
+    if (n in lookup) count += 1;
+  }
+  return d.nodes.length - count;
+}
+
+function getReadyCount(data, lookup) {
+  let count = 0;
+  for (let d of data) {
+  	if (isReady(lookup, d)) count += 1;
+  }
+  return count;
+}
+
 function main() {
   const data = get_input().map(x => parse(x));
-  const lookup = {};
-  while (!("X" in lookup)) {
+  
+  const all = {};
+  for (let d of data) {
+    for (let n of d.nodes) {
+      all[n] = true;
+    }
+  }
+//   console.log(`Symbols: ${Object.keys(all).length}`);
+  
+	const lookup = {};
+  const find = "X";
+  let prev = null;
+  while (!(find in lookup)) {
+    const readyCount = getReadyCount(data, lookup);
+    if (readyCount === prev) break;
+    prev = readyCount;
     for (let d of data) {
 			if (isReady(lookup, d)) solve(d, lookup);
     }
   }
-  const {x, y} = lookup["X"];
-  return `${x},${y}`;
+  if (find in lookup) {
+    const {x, y} = lookup[find];
+    return `${x},${y}`;
+    
+  } else {
+//     console.log(lookup);
+//     console.log(Object.keys(lookup).length);
+    for (let d of data) {
+      console.log(missingReady(lookup, d));
+    }
+  }
+  return null;
 }
 
 console.log(main());
