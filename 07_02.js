@@ -208,6 +208,10 @@ function main() {
 	const bounds = getBounds(lookup);
   const undef = getFirstUndefined(lookup, all);
   
+  console.log(bounds);
+  
+  let count = 0;
+  
   for (let x = bounds.low.x; x <= bounds.high.x; x++) {
     for (let y = bounds.low.y; y <= bounds.high.y; y++) {
       
@@ -219,6 +223,11 @@ function main() {
 			if (find in lookup2) {
         const ans = lookup2[find];
         return `${ans.x},${ans.y}`;
+      }
+      
+      count += 1;
+      if (count % 100 === 0) {
+        console.log({x, y});
       }
 
     } 
