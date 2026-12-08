@@ -133,6 +133,58 @@ function getReadyCount(data, lookup) {
   return count;
 }
 
+function attempt(data, lookup, value) {
+	let prev = null;
+  while (!(value in lookup)) {
+    const readyCount = getReadyCount(data, lookup);
+    if (readyCount === prev) break;
+    prev = readyCount;
+    for (let d of data) {
+			if (isReady(lookup, d)) solve(d, lookup);
+    }
+  }
+  if (value in lookup) {
+    const {x, y} = lookup[value];
+    return `${x},${y}`;
+    
+  } else {
+    const missing = {};
+    for (let d of data) {
+      if (!isReady(lookup, d)) missing[d.line] = d;
+    }
+    return false;
+    
+  }
+}
+
+function getBounds(lookup) {
+  const bounds = {
+    low: {
+      x: Infinity,
+      y: Infinity
+    },
+    high: {
+      x: -Infinity,
+      y: -Infinity	
+    }
+  };
+  for (let key in lookup) {
+  	const {x, y} = lookup[key];
+    bounds.low.x = Math.min(bounds.low.x, x);
+    bounds.low.y = Math.min(bounds.low.y, y);
+    bounds.high.x = Math.max(bounds.high.x, x);
+    bounds.high.y = Math.max(bounds.high.y, y);
+  }
+  return bounds;
+}
+
+function getFirstUndefined(lookup, all) {
+  for (let key in all) {
+    if (!(key in lookup)) return key;
+  }
+  return false;
+}
+
 function main() {
   const data = get_input().map(x => parse(x));
   
@@ -142,29 +194,34 @@ function main() {
       all[n] = true;
     }
   }
-//   console.log(`Symbols: ${Object.keys(all).length}`);
-  
+
 	const lookup = {};
   const find = "X";
-  let prev = null;
-  while (!(find in lookup)) {
-    const readyCount = getReadyCount(data, lookup);
-    if (readyCount === prev) break;
-    prev = readyCount;
-    for (let d of data) {
-			if (isReady(lookup, d)) solve(d, lookup);
-    }
-  }
+  
+  attempt(data, lookup, find);
+
   if (find in lookup) {
-    const {x, y} = lookup[find];
-    return `${x},${y}`;
-    
-  } else {
-//     console.log(lookup);
-//     console.log(Object.keys(lookup).length);
-    for (let d of data) {
-      console.log(missingReady(lookup, d));
-    }
+    const ans = lookup[find];
+    return `${ans.x},${ans.y}`;
+  }
+  
+	const bounds = getBounds(lookup);
+  const undef = getFirstUndefined(lookup, all);
+  
+  for (let x = bounds.low.x; x <= bounds.high.x; x++) {
+    for (let y = bounds.low.y; y <= bounds.high.y; y++) {
+      
+      const lookup2 = {...lookup};
+      lookup2[undef] = {x, y};
+      
+      attempt(data, lookup2, find);
+      
+			if (find in lookup2) {
+        const ans = lookup2[find];
+        return `${ans.x},${ans.y}`;
+      }
+
+    } 
   }
   return null;
 }
