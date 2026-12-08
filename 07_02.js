@@ -66,31 +66,43 @@ function solveBetween(d, lookup) {
   const c = lookup[ck];
   
 	if (!(ak in lookup)) {
-    lookup[ak] = add(
+    const ans = add(
       mul( 
         1/2,
         add(b, mul(-1, c))
     	),
     	c
     );
+    if (Math.floor(ans.x) != ans.x || Math.floor(ans.y) != ans.y) {
+      throw new Error("Non integer solution");
+    }
+    lookup[ak] = ans;
     
   } else if (!(bk in lookup)) {
-    lookup[bk] = add(
+    const ans = add(
     	c,
       mul(
         2, 
         add(a, mul(-1, c))
       )
     );
+    if (Math.floor(ans.x) != ans.x || Math.floor(ans.y) != ans.y) {
+      throw new Error("Non integer solution");
+    }    
+    lookup[bk] = ans;
     
   } else { // !(ck in lookup)
-    lookup[ck] = add(
+    const ans = add(
     	b,
       mul(
         2, 
         add(a, mul(-1, b))
       )
     );
+    if (Math.floor(ans.x) != ans.x || Math.floor(ans.y) != ans.y) {
+      throw new Error("Non integer solution");
+    }    
+    lookup[ck] = ans;
   }
 }
 
@@ -208,26 +220,30 @@ function main() {
 	const bounds = getBounds(lookup);
   const undef = getFirstUndefined(lookup, all);
   
-  console.log(bounds);
+  const startTime = new Date();
+  console.log(`bounds: ${bounds.low.x}, ${bounds.high.y}`);
   
-  let count = 0;
+  let prev = bounds.low.x;
   
   for (let x = bounds.low.x; x <= bounds.high.x; x++) {
     for (let y = bounds.low.y; y <= bounds.high.y; y++) {
       
       const lookup2 = {...lookup};
       lookup2[undef] = {x, y};
-      
-      attempt(data, lookup2, find);
+      try {
+      	attempt(data, lookup2, find);
+      } catch(e) {}
       
 			if (find in lookup2) {
         const ans = lookup2[find];
+        const endTime = new Date();
+        console.log(`runtime: ${endTime - startTime}`);
         return `${ans.x},${ans.y}`;
       }
       
-      count += 1;
-      if (count % 100 === 0) {
-        console.log({x, y});
+      if (x - prev >= 5) {
+        prev = x;
+        console.log(`x: ${x}`);
       }
 
     } 
